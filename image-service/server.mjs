@@ -1,26 +1,10 @@
 import http from 'node:http'
-import { pipeline, env, RawImage } from '@huggingface/transformers'
-import { fileURLToPath } from 'node:url'
+import { cutPortrait, loadPortraitModel } from './portrait-matting.mjs'
 import { createRequire } from 'node:module'
-import sharp from 'sharp'
 const require = createRequire(import.meta.url)
 const { lanUrl, devKey } = require('../miniprogram/utils/config.js')
 const lanHost = new URL(lanUrl).hostname
 
-// Models are cached on disk after the first download.
-env.cacheDir = fileURLToPath(new URL('./model-cache/', import.meta.url))
-env.localModelPath = fileURLToPath(new URL('./models/', import.meta.url))
-env.allowRemoteModels = false
-let segmenterPromise
-function segmenter() {
-  if (!segmenterPromise) {
-    segmenterPromise = pipeline('background-removal', 'Xenova/modnet', { dtype: 'q8', local_files_only: true }).catch(err => {
-      segmenterPromise = null
-      throw err
-    })
-  }
-  return segmenterPromise
-}
 function reply(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
   res.end(JSON.stringify(body))
@@ -45,16 +29,8 @@ const handleRequest = async (req, res) => {
     const form = await request.formData()
     const photo = form.get('photo')
     if (!photo || typeof photo.arrayBuffer !== 'function') return reply(res, 400, { error: 'Missing photo' })
-    stage = 'decode'
-    const input = await sharp(Buffer.from(await photo.arrayBuffer()), { limitInputPixels: 40000000 })
-      .rotate().resize({ width: 1280, height: 1600, fit: 'inside', withoutEnlargement: true }).png().toBuffer()
     stage = 'inference'
-    const remove = await segmenter()
-    const rawInput = await RawImage.fromBlob(new Blob([input], { type: 'image/png' }))
-    const outputs = await remove(rawInput)
-    const image = outputs[0]
-    stage = 'encode'
-    const png = await sharp(Buffer.from(image.data), { raw: { width: image.width, height: image.height, channels: image.channels } }).png().toBuffer()
+    const png = await cutPortrait(Buffer.from(await photo.arrayBuffer()))
     reply(res, 200, { png: png.toString('base64') })
   } catch (err) {
     console.error('Segmentation failed at', stage, err.message)
@@ -64,7 +40,7 @@ const handleRequest = async (req, res) => {
 const server = http.createServer(handleRequest)
 const lanServer = http.createServer(handleRequest)
 // Load the local model before accepting requests so startup errors are visible.
-await segmenter()
+await loadPortraitModel()
 server.listen(8765, '127.0.0.1', () => console.log('Image service ready at http://127.0.0.1:8765'))
 lanServer.on('error', err => console.error('LAN listener unavailable:', err.message))
 lanServer.listen(8765, lanHost, () => console.log('LAN development listener ready at', lanHost))

@@ -18,12 +18,9 @@
 .search input { flex: 1; font-size: 27rpx; }
 .glass { width: 26rpx; height: 26rpx; border: 3rpx solid #858ba0; border-radius: 50%; position: relative; }
 .glass::after { content: ''; position: absolute; width: 13rpx; height: 3rpx; background: #858ba0; transform: rotate(45deg); right: -10rpx; bottom: -5rpx; border-radius: 4rpx; }
-.title { margin-bottom: 18rpx; }
-.tabs { display: flex; gap: 12rpx; }
+.tabs { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
 .tab { flex: 1; padding: 19rpx 0; border-radius: 18rpx; color: #5e657d; background: #e9ebf3; font-weight: 600; }
 .tab.selected { background: #6359dc; color: #fff; }
-.list-heading { display: flex; justify-content: space-between; align-items: center; margin: 32rpx 0 16rpx; font-weight: 700; font-size: 29rpx; }
-.count { color: #777d91; font-weight: 400; font-size: 23rpx; }
 .spec-card { display: flex; align-items: center; gap: 20rpx; padding: 22rpx; margin-bottom: 16rpx; }
 .pressed { background: #f0efff; }
 .mini-icon { flex-shrink: 0; width: 72rpx; height: 82rpx; background: #e8e6ff; border-radius: 15rpx; position: relative; }

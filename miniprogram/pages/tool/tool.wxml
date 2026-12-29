@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="heading">{{name}}</view>
+  <view wx:if="{{type === 'suit'}}" class="panel box"><view class="section-title">正装换装暂未开放</view><view class="muted">需要接入换装服务后使用。</view></view>
+  <block wx:else>
+    <view class="panel box">
+      <view wx:if="{{type === 'background'}}" class="muted">选择照片后进入预览，调整底色。默认使用一寸规格。</view>
+      <image wx:if="{{result || path}}" class="preview" src="{{result || path}}" mode="aspectFit" />
+      <view class="actions"><button class="secondary" data-source="album" bindtap="choose">相册选择</button><button class="primary" data-source="camera" bindtap="choose">直接拍摄</button></view>
+    </view>
+    <view wx:if="{{path && type !== 'background'}}" class="panel box">
+      <block wx:if="{{type === 'resize'}}">
+        <view class="field">宽度（px）<input type="number" value="{{width}}" bindinput="inputWidth" /></view>
+        <view class="field">高度（px）<input type="number" value="{{height}}" bindinput="inputHeight" /></view>
+      </block>
+      <picker wx:if="{{type === 'print'}}" range="{{cells}}" range-key="name" value="{{cellIndex}}" bindchange="cellChange"><view class="field">照片规格 <text>{{cells[cellIndex].name}} ›</text></view></picker>
+      <view wx:if="{{type === 'print'}}" class="muted">输出 6 × 4 英寸排版，按实际尺寸打印。</view>
+      <view class="field">JPEG 质量 <text>{{quality}}%</text></view>
+      <slider min="10" max="100" step="5" value="{{quality}}" bindchange="qualityChange" activeColor="#6359dc" />
+      <button class="primary" bindtap="generate" disabled="{{busy}}">{{busy ? '正在生成' : '生成预览'}}</button>
+      <view wx:if="{{result}}" class="muted">生成文件 · {{fileSize}}</view>
+      <button wx:if="{{result}}" class="secondary save" bindtap="save">保存到相册</button>
+    </view>
+  </block>
+  <canvas type="2d" id="canvas" class="hidden-canvas"></canvas>
+</view>

@@ -1,0 +1,26 @@
+<view class="tool-page">
+  <view class="banner" data-id="background" bindtap="open" hover-class="banner-pressed">
+    <view class="bubble"></view>
+    <view class="banner-content">
+      <view class="badge">使用最多</view>
+      <view class="banner-title">证件照换底色</view>
+      <view class="banner-desc">白底 / 蓝底 / 红底一键切换</view>
+      <view class="banner-button">立即换底 <text>→</text></view>
+    </view>
+    <view class="photo-art"><view class="art-head"></view><view class="art-body"></view></view>
+  </view>
+  <view class="section-head"><text>全部工具</text><text class="count">{{tools.length}} 项</text></view>
+  <view class="grid">
+    <view wx:for="{{tools}}" wx:key="id" class="tile" data-id="{{item.id}}" bindtap="open" hover-class="tile-pressed">
+      <view class="icon-box"><image src="/assets/{{item.icon}}.png" mode="aspectFit" /></view>
+      <view class="tile-title">{{item.name}}</view>
+      <view class="tile-desc">{{item.desc}}</view>
+    </view>
+  </view>
+  <view class="wide-card" data-id="check" bindtap="open" hover-class="tile-pressed">
+    <view class="wide-icon"><image src="/assets/settings.png" mode="aspectFit" /></view>
+    <view class="wide-copy"><view class="wide-title">自定义规格 / 合规检测</view><view class="tile-desc">手动设置规格，检测照片尺寸和大小</view></view>
+    <text class="arrow">›</text>
+  </view>
+  <view class="privacy-note">🔒　换底使用图像服务，其他工具在本地处理</view>
+</view>

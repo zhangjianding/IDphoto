@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/home/home", "pages/source/source", "pages/preview/preview", "pages/history/history"],
+  "pages": ["pages/home/home", "pages/tools/tools", "pages/mine/mine", "pages/source/source", "pages/preview/preview", "pages/history/history", "pages/tool/tool", "pages/account/account", "pages/check/check"],
   "window": {
     "navigationBarTitleText": "证件照助手",
     "navigationBarBackgroundColor": "#f6f7fb",
@@ -7,5 +7,13 @@
     "backgroundColor": "#f6f7fb"
   },
   "style": "v2",
+  "tabBar": {
+    "color": "#757b90", "selectedColor": "#6359dc", "backgroundColor": "#ffffff", "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页", "iconPath": "assets/home.png", "selectedIconPath": "assets/home-on.png" },
+      { "pagePath": "pages/tools/tools", "text": "工具", "iconPath": "assets/tools.png", "selectedIconPath": "assets/tools-on.png" },
+      { "pagePath": "pages/mine/mine", "text": "我的", "iconPath": "assets/mine.png", "selectedIconPath": "assets/mine-on.png" }
+    ]
+  },
   "sitemapLocation": "sitemap.json"
 }

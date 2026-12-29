@@ -1,0 +1,4 @@
+.entry { padding: 24rpx; margin-bottom: 16rpx; }
+.answer { color: #626980; margin-top: 10rpx; line-height: 1.6; }
+.empty { text-align: center; padding: 48rpx; color: #6e748a; }
+.action { margin-top: 20rpx; }

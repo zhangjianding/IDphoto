@@ -1,0 +1,6 @@
+.box { padding: 24rpx; margin-bottom: 20rpx; }
+.field { display: flex; align-items: center; justify-content: space-between; padding: 16rpx 0; }
+.field input { width: 190rpx; background: #f0f1f8; border-radius: 10rpx; padding: 10rpx; }
+.photo { width: 100%; height: 320rpx; margin-bottom: 16rpx; background: #f0f1f8; }
+.action, .result { margin-top: 16rpx; }
+.muted { margin-top: 16rpx; line-height: 1.6; }

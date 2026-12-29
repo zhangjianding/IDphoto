@@ -2,6 +2,7 @@ const { findSpec, dimensions, colors } = require('../../utils/specs')
 const { render } = require('../../utils/render')
 const processing = require('../../utils/processing')
 const history = require('../../utils/history')
+const records = require('../../utils/records')
 Page({
   data: { spec: null, size: '', background: '', preview: '', sourcePath: '', busy: true, failed: false, error: '', zoom: 1 },
   onLoad() {
@@ -69,6 +70,7 @@ Page({
     wx.saveImageToPhotosAlbum({ filePath: this.data.preview,
       success: () => {
         try { history.add(this.data.preview, this.data.spec.name, this.data.size) } catch (_) {}
+        try { records.add(this.data.spec.name, this.data.size) } catch (_) {}
         wx.showToast({ title: '已保存到相册', icon: 'success' })
       },
       fail: err => {

@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="panel box">
+    <view class="section-title">自定义规格</view>
+    <view class="field">宽度（px）<input type="number" value="{{width}}" data-field="width" bindinput="field" /></view>
+    <view class="field">高度（px）<input type="number" value="{{height}}" data-field="height" bindinput="field" /></view>
+    <view class="field">大小上限（KB）<input type="digit" value="{{maxKB}}" placeholder="选填" data-field="maxKB" bindinput="field" /></view>
+    <button class="secondary" bindtap="resize">按此规格改尺寸</button>
+  </view>
+  <view class="panel box">
+    <image wx:if="{{photo}}" src="{{photo.path}}" class="photo" mode="aspectFit" />
+    <button class="secondary" bindtap="choose">{{photo ? '重新选图' : '选择待检测照片'}}</button>
+    <button wx:if="{{photo}}" class="primary action" bindtap="check">检测尺寸和大小</button>
+    <view wx:for="{{result}}" wx:key="label" class="result">{{item.label}} · {{item.ok ? '符合' : '不符合'}}　{{item.detail}}</view>
+    <view class="muted">此检测仅核对像素和文件大小。底色、构图和受理规则请按机构要求确认。</view>
+  </view>
+</view>

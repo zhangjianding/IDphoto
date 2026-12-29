@@ -1,0 +1,19 @@
+<view class="page">
+  <block wx:if="{{type === 'faq'}}">
+    <view wx:for="{{faq}}" wx:key="q" class="panel entry"><view class="section-title">{{item.q}}</view><view class="answer">{{item.a}}</view></view>
+  </block>
+  <block wx:elif="{{type === 'records'}}">
+    <view wx:if="{{!entries.length}}" class="panel empty">暂无制作记录</view>
+    <view wx:for="{{entries}}" wx:key="id" class="panel entry"><view class="section-title">{{item.name}}</view><view class="muted">{{item.size}} · {{item.date}}</view></view>
+  </block>
+  <block wx:elif="{{type === 'privacy'}}">
+    <view class="panel entry"><view class="section-title">照片处理</view><view class="answer">换底功能需要将照片发送至配置的图像服务。开发版真机调试会在发送前征求同意。压缩、改尺寸和排版在小程序内完成。</view></view>
+    <view class="panel entry"><view class="section-title">本地数据</view><view class="answer">保存成片后，小程序会在本地保存照片副本和制作记录。可在设置中清理，也可在我的照片中删除单张照片。</view></view>
+    <view class="panel entry"><view class="section-title">使用说明</view><view class="answer">请使用本人或已获授权的照片。证件受理要求以对应机构公布的规则为准。</view></view>
+  </block>
+  <block wx:elif="{{type === 'settings'}}">
+    <view class="panel entry"><view class="section-title">本地存储</view><view class="answer">清理小程序内的照片副本和制作记录。</view><button class="secondary action" bindtap="clearLocal">清理本地记录</button></view>
+    <view class="panel entry"><view class="section-title">消息通知</view><view class="answer">订阅通知尚未开启。</view></view>
+  </block>
+  <view wx:else class="panel empty">暂无订单<view class="muted">订单功能将在接入支付后开放</view></view>
+</view>

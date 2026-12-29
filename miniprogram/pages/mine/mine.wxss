@@ -1,0 +1,31 @@
+page { background: #eef0f5; }
+.mine-page { padding: 24rpx 24rpx 40rpx; }
+.profile { position: relative; overflow: hidden; display: flex; align-items: center; gap: 24rpx; min-height: 180rpx; padding: 28rpx 36rpx; border-radius: 32rpx; background: linear-gradient(110deg,#6554ff,#8072ff); color: #fff; }
+.bubble { position: absolute; width: 180rpx; height: 180rpx; right: -15rpx; top: -65rpx; border-radius: 50%; background: #ffffff25; }
+.avatar { position: relative; width: 100rpx; height: 100rpx; border-radius: 50%; border: 2rpx solid #ffffff75; background: #ffffff24; display: flex; align-items: center; justify-content: center; }
+.avatar image { width: 62rpx; height: 62rpx; }
+.profile-copy { position: relative; }
+.profile-name { font-size: 33rpx; font-weight: 700; }
+.profile-count { font-size: 24rpx; color: #e2deff; margin-top: 8rpx; }
+.section-title { font-size: 28rpx; color: #344055; margin: 34rpx 0 16rpx; }
+.quick-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22rpx; }
+.quick-card, .row-card, .help-card { background: #fafbfc; border: 1rpx solid #e4e7ef; box-shadow: 0 5rpx 14rpx #35415e08; }
+.quick-card { min-height: 230rpx; padding: 26rpx; border-radius: 30rpx; }
+.quick-icon, .row-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #eae8fb; }
+.quick-icon { width: 72rpx; height: 72rpx; border-radius: 20rpx; margin-bottom: 16rpx; }
+.quick-icon image { width: 40rpx; height: 40rpx; }
+.item-title { font-size: 29rpx; font-weight: 700; color: #1d2639; }
+.item-desc { font-size: 23rpx; color: #7a8498; margin-top: 5rpx; line-height: 1.4; }
+.row-card { display: flex; align-items: center; gap: 20rpx; padding: 21rpx 25rpx; }
+.order { border-radius: 30rpx; margin-top: 24rpx; }
+.row-icon { width: 72rpx; height: 72rpx; border-radius: 19rpx; background: #edf0f5; }
+.row-icon image { width: 38rpx; height: 38rpx; }
+.order-icon { background: #f8ecdf; }
+.row-copy { flex: 1; min-width: 0; text-align: left; }
+.arrow { color: #a9b1c2; font-size: 38rpx; }
+.help-card { border-radius: 30rpx; overflow: hidden; }
+.help-row { border: 0; border-bottom: 1rpx solid #e8ebf1; border-radius: 0; box-shadow: none; }
+.help-row:last-child { border-bottom: 0; }
+.contact-row { position: relative; }
+.contact-button { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; opacity: 0; }
+.pressed { background: #efedff; }
