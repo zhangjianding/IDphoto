@@ -2,8 +2,9 @@ import http from 'node:http'
 import { cutPortrait, loadPortraitModel } from './portrait-matting.mjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
-const { lanUrl, devKey } = require('../miniprogram/utils/config.js')
-const lanHost = new URL(lanUrl).hostname
+const { segmentationUrl, lanUrl, devKey } = require('../miniprogram/utils/config.js')
+const localAddress = new URL(segmentationUrl)
+const lanAddress = new URL(lanUrl)
 
 function reply(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -41,6 +42,6 @@ const server = http.createServer(handleRequest)
 const lanServer = http.createServer(handleRequest)
 // Load the local model before accepting requests so startup errors are visible.
 await loadPortraitModel()
-server.listen(8765, '127.0.0.1', () => console.log('Image service ready at http://127.0.0.1:8765'))
+server.listen(Number(localAddress.port || 8765), '127.0.0.1', () => console.log('Image service ready at', localAddress.origin))
 lanServer.on('error', err => console.error('LAN listener unavailable:', err.message))
-lanServer.listen(8765, lanHost, () => console.log('LAN development listener ready at', lanHost))
+lanServer.listen(Number(lanAddress.port || 8765), lanAddress.hostname, () => console.log('LAN development listener ready at', lanAddress.origin))

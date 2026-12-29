@@ -25,7 +25,8 @@ Page({
         success: r => {
           if (r.confirm) { this.lanConsented = true; this.segment() }
           else this.setData({ busy: false, failed: true, error: '已取消照片处理。' })
-        } })
+        },
+        fail: () => this.setData({ busy: false, failed: true, error: '无法显示处理确认，请重试。' }) })
     } else this.segment()
   },
   async segment() {

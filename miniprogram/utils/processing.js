@@ -1,8 +1,14 @@
-const { segmentationUrl, lanUrl, devKey } = require('./config')
 function isDevice() {
   return wx.getSystemInfoSync().platform !== 'devtools'
 }
 function segment(path) {
+  let config
+  try {
+    config = require('./config')
+  } catch (_) {
+    return Promise.reject(new Error('尚未生成本地图像服务配置，请先运行 start-image-service.ps1。'))
+  }
+  const { segmentationUrl, lanUrl, devKey } = config
   const device = isDevice()
   return new Promise((resolve, reject) => {
     wx.uploadFile({ url: device ? lanUrl : segmentationUrl, filePath: path, name: 'photo', timeout: 180000,

@@ -6,7 +6,9 @@
 
 需要 Node.js 20 或更新版本。运行项目根目录的 `start-image-service.ps1`。脚本会在缺少依赖或模型时安装并下载，服务监听 `127.0.0.1:8765`。开发工具使用期间需要保持服务运行。本次开发环境已启动服务。
 
-换底使用 BiRefNet 人像分割模型，保存在 `image-service/models/`。模型约 490 MB，下载时校验 SHA-256，支持中断后重新运行继续下载。服务启动时加载模型，CPU 推理可能比旧版慢。复杂背景、头发和衣服边缘仍可能需要重新拍摄。
+默认使用轻量 BiRefNet Lite 512 模型，约 98 MB。运行 `start-image-service.ps1 -Profile quality` 可切换到约 490 MB 的原始人像模型。两种模型均保存在 `image-service/models/`，下载时校验 SHA-256，支持中断后继续下载。切换前请先结束正在运行的图像服务。
+
+轻量模型使用 [BiRefNet Lite 512 ONNX](https://huggingface.co/shozebDev/birefnet-lite-512-onnx) 导出，原模型见 [BiRefNet Portrait](https://huggingface.co/onnx-community/BiRefNet-portrait-ONNX)。轻量模式速度更快，发丝和复杂边缘可能有差异。可用 `node scripts/benchmark-portrait.mjs <照片路径>` 测量处理时间，设置环境变量 `IDPHOTO_MODEL_PROFILE=quality` 可测试原模型。
 
 小程序通过 `miniprogram/utils/config.js` 配置抠图地址。服务返回透明人像，切换底色时在小程序内重新合成，不会重复上传照片。发丝和复杂背景的边缘效果取决于原图。
 

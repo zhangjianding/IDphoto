@@ -21,15 +21,17 @@
 .tabs { display: flex; gap: 12rpx; margin-bottom: 20rpx; }
 .tab { flex: 1; padding: 19rpx 0; border-radius: 18rpx; color: #5e657d; background: #e9ebf3; font-weight: 600; }
 .tab.selected { background: #6359dc; color: #fff; }
-.spec-card { display: flex; align-items: center; gap: 20rpx; padding: 22rpx; margin-bottom: 16rpx; }
+.spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16rpx; }
+.spec-card { min-width: 0; padding: 22rpx; }
+.card-heading { display: flex; align-items: center; gap: 14rpx; margin-bottom: 14rpx; }
 .pressed { background: #f0efff; }
 .mini-icon { flex-shrink: 0; width: 72rpx; height: 82rpx; background: #e8e6ff; border-radius: 15rpx; position: relative; }
 .mini-head { position: absolute; top: 14rpx; left: 25rpx; width: 23rpx; height: 25rpx; border-radius: 50%; background: #8277df; }
 .mini-body { position: absolute; top: 44rpx; left: 14rpx; width: 45rpx; height: 24rpx; border-radius: 50% 50% 8rpx 8rpx; background: #8277df; }
 .spec-copy { flex: 1; min-width: 0; }
-.spec-name { font-weight: 700; font-size: 30rpx; }
-.spec-size { color: #555c75; font-size: 25rpx; margin-top: 5rpx; }
-.spec-color { color: #747b91; font-size: 23rpx; margin-top: 4rpx; }
+.spec-name { font-weight: 700; font-size: 28rpx; min-width: 0; }
+.spec-size { color: #555c75; font-size: 24rpx; margin-top: 5rpx; overflow-wrap: break-word; }
+.spec-color { color: #747b91; font-size: 22rpx; margin-top: 6rpx; }
 .arrow { color: #766cce; font-size: 46rpx; font-weight: 300; }
 .history-link { color: #5c51c8; padding: 20rpx; margin-top: 16rpx; }
 .empty { text-align: center; color: #747b91; padding: 44rpx 0; }

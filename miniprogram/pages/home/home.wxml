@@ -19,10 +19,15 @@
   <view class="tabs">
     <button wx:for="{{groups}}" wx:key="*this" class="tab {{active === index && !query ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectGroup">{{item}}</button>
   </view>
-  <view class="spec-card panel" wx:for="{{visible}}" wx:key="id" data-id="{{item.id}}" bindtap="openSpec" hover-class="pressed">
-    <view class="mini-icon"><view class="mini-head"></view><view class="mini-body"></view></view>
-    <view class="spec-copy"><view class="spec-name">{{item.name}}</view><view class="spec-size">{{item.reference ? '参考规格 · ' : ''}}{{item.mm ? item.mm + ' · ' : ''}}{{item.size}}</view><view class="spec-color">底色 · {{item.colorsText}}</view></view>
-    <view class="arrow">›</view>
+  <view class="spec-grid">
+    <view class="spec-card panel" wx:for="{{visible}}" wx:key="id" data-id="{{item.id}}" bindtap="openSpec" hover-class="pressed">
+      <view class="card-heading">
+        <view class="mini-icon"><view class="mini-head"></view><view class="mini-body"></view></view>
+        <view class="spec-name">{{item.name}}</view>
+      </view>
+      <view class="spec-size">{{item.reference ? '参考规格 · ' : ''}}{{item.mm ? item.mm + ' · ' : ''}}{{item.size}}</view>
+      <view class="spec-color">底色 · {{item.colorsText}}</view>
+    </view>
   </view>
   <view wx:if="{{!visible.length}}" class="empty">没有找到相关规格，请换个关键词</view>
 </view>
