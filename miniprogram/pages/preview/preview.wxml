@@ -1,0 +1,25 @@
+<view class="page preview-page">
+  <view class="panel preview-panel">
+    <view class="photo-wrap">
+      <image wx:if="{{preview}}" class="photo" src="{{preview}}" mode="aspectFit" />
+      <image wx:elif="{{sourcePath}}" class="photo" src="{{sourcePath}}" mode="aspectFit" />
+      <view wx:else class="loading">暂无照片</view>
+    </view>
+    <view class="photo-title">{{spec.name}}</view>
+    <view class="muted">{{size}}</view>
+    <view wx:if="{{busy}}" class="muted">正在处理人像背景…</view>
+    <view wx:if="{{failed}}" class="warning">{{error}}<button bindtap="requestSegment">重新处理</button></view>
+  </view>
+  <view class="panel controls">
+    <view class="section-title">调整背景</view>
+    <view class="color-options">
+      <button wx:for="{{spec.backgrounds}}" wx:key="*this" class="chip {{background === item ? 'on' : ''}}" data-color="{{item}}" bindtap="pickColor" disabled="{{busy}}">{{item}}</button>
+    </view>
+    <view class="muted control-label">裁切缩放</view>
+    <slider min="100" max="150" step="5" value="{{zoom * 100}}" bindchange="zoomChange" disabled="{{busy}}" activeColor="#6359dc" />
+    <button wx:if="{{!spec.restricted}}" class="chip" bindtap="edit">磨皮 / 换正装</button>
+    <view wx:else class="muted">此规格限制美化与换装，请使用真实照片。</view>
+  </view>
+  <view class="save-actions"><button class="secondary" bindtap="retake">重新选图</button><button class="primary" bindtap="save" disabled="{{busy || !preview || failed}}">保存到相册</button></view>
+  <canvas type="2d" id="canvas" class="hidden-canvas"></canvas>
+</view>

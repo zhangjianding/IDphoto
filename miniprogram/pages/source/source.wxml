@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="heading">{{spec.name}}</view>
+  <view class="muted sub">拍照或选择照片后，再调整背景颜色</view>
+  <view class="panel details">
+    <view class="row"><text class="label">像素尺寸</text><text>{{size}}</text></view>
+    <view wx:if="{{spec.mm}}" class="row"><text class="label">打印尺寸</text><text>{{spec.mm}}</text></view>
+    <view class="row"><text class="label">可选底色</text><text>{{spec.backgrounds}}</text></view>
+    <view class="note">{{spec.note}}</view>
+  </view>
+  <view class="panel tips">
+    <view class="section-title">拍摄提示</view>
+    <view class="tip">01　正面看向镜头，露出五官</view>
+    <view class="tip">02　光线均匀，避免面部阴影</view>
+    <view class="tip">03　头顶留出少量空间</view>
+  </view>
+  <view class="actions">
+    <button class="primary" data-source="camera" bindtap="choose">直接拍摄</button>
+    <button class="secondary" data-source="album" bindtap="choose">相册选择</button>
+  </view>
+</view>

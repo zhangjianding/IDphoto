@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/home/home", "pages/source/source", "pages/preview/preview", "pages/history/history"],
+  "window": {
+    "navigationBarTitleText": "证件照助手",
+    "navigationBarBackgroundColor": "#f6f7fb",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f7fb"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

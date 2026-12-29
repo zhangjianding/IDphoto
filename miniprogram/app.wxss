@@ -1,0 +1,11 @@
+page { background: #f6f7fb; color: #20243a; font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; font-size: 28rpx; }
+view, text, image, button, input { box-sizing: border-box; }
+button { margin: 0; padding: 0; border: 0; background: transparent; line-height: 1.4; font-size: 28rpx; color: inherit; }
+button::after { border: 0; }
+.page { padding: 28rpx 32rpx 48rpx; }
+.panel { background: #fff; border: 1rpx solid #e9eaf3; border-radius: 24rpx; }
+.primary { background: #6359dc; color: #fff; border-radius: 22rpx; padding: 24rpx; font-weight: 600; text-align: center; }
+.secondary { background: #eeecff; color: #5146c1; border-radius: 22rpx; padding: 24rpx; font-weight: 600; text-align: center; }
+.muted { color: #71778d; font-size: 24rpx; }
+.heading { font-size: 36rpx; font-weight: 700; }
+.section-title { font-size: 30rpx; font-weight: 700; }

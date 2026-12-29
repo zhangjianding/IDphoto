@@ -1,0 +1,8 @@
+.tools/
+image-service/node_modules/
+image-service/model-cache/
+image-service/models/
+image-service/*.log
+miniprogram/utils/config.js
+project.private.config.json
+testphoto.jpg

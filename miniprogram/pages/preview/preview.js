@@ -1,0 +1,82 @@
+const { findSpec, dimensions, colors } = require('../../utils/specs')
+const { render } = require('../../utils/render')
+const processing = require('../../utils/processing')
+const history = require('../../utils/history')
+Page({
+  data: { spec: null, size: '', background: '', preview: '', sourcePath: '', busy: true, failed: false, error: '', zoom: 1 },
+  onLoad() {
+    this.draft = getApp().globalData.draft
+    const spec = this.draft && findSpec(this.draft.specId)
+    if (!spec) { wx.navigateBack(); return }
+    this.setData({ spec, size: dimensions(spec), background: spec.backgrounds[0], sourcePath: this.draft.path })
+  },
+  onReady() {
+    if (!this.data.spec) return
+    wx.createSelectorQuery().in(this).select('#canvas').fields({ node: true, size: true }).exec(res => {
+      if (!res[0] || !res[0].node) { this.setData({ busy: false, failed: true, error: '预览画布初始化失败，请返回后重试。' }); return }
+      this.canvas = res[0].node
+      this.requestSegment()
+    })
+  },
+  requestSegment() {
+    if (processing.isDevice() && !this.lanConsented) {
+      wx.showModal({ title: '开发调试照片处理', content: '将通过当前局域网把照片发送到电脑上的图像服务。请仅在可信网络中继续。',
+        success: r => {
+          if (r.confirm) { this.lanConsented = true; this.segment() }
+          else this.setData({ busy: false, failed: true, error: '已取消照片处理。' })
+        } })
+    } else this.segment()
+  },
+  async segment() {
+    if (!this.canvas || this.segmenting) return
+    this.segmenting = true
+    this.setData({ busy: true, failed: false, error: '', preview: '' })
+    try {
+      const path = await processing.segment(this.draft.path)
+      if (this.unloaded) { processing.cleanup(path); return }
+      processing.cleanup(this.cutout)
+      this.cutout = path
+      await this.draw()
+    } catch (err) {
+      if (!this.unloaded) this.setData({ busy: false, failed: true, error: err.message || '人像处理失败，请重试。' })
+    } finally { this.segmenting = false }
+  },
+  async draw() {
+    if (!this.cutout || !this.canvas) return
+    this.setData({ busy: true })
+    try {
+      const preview = await render(this.canvas, this.cutout, this.data.spec, this.data.zoom, colors[this.data.background])
+      if (!this.unloaded) this.setData({ preview, busy: false, failed: false })
+    } catch (_) {
+      if (!this.unloaded) this.setData({ busy: false, failed: true, preview: '', error: '预览合成失败，请重新选图。' })
+    }
+  },
+  pickColor(e) {
+    if (this.data.busy) return
+    const background = e.currentTarget.dataset.color
+    if (background === this.data.background) return
+    this.setData({ background })
+    if (this.cutout) this.draw()
+  },
+  zoomChange(e) {
+    this.setData({ zoom: Number(e.detail.value) / 100 })
+    if (this.cutout && !this.data.busy) this.draw()
+  },
+  edit() { wx.showModal({ title: '高级编辑', content: '磨皮和换正装将在接入高级图像服务后开放。', showCancel: false }) },
+  retake() { wx.navigateBack() },
+  save() {
+    if (!this.data.preview || this.data.busy || this.data.failed) return
+    wx.saveImageToPhotosAlbum({ filePath: this.data.preview,
+      success: () => {
+        try { history.add(this.data.preview, this.data.spec.name, this.data.size) } catch (_) {}
+        wx.showToast({ title: '已保存到相册', icon: 'success' })
+      },
+      fail: err => {
+        if (String(err.errMsg).includes('auth') || String(err.errMsg).includes('deny')) {
+          wx.showModal({ title: '需要相册权限', content: '请在设置中允许保存到相册。', success: r => { if (r.confirm) wx.openSetting({}) } })
+        } else wx.showToast({ title: '保存失败，请重试', icon: 'none' })
+      }
+    })
+  },
+  onUnload() { this.unloaded = true; processing.cleanup(this.cutout) }
+})

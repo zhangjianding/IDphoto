@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="heading">我的照片</view>
+  <view class="muted subtitle">已导出的照片保存在当前设备的小程序本地空间</view>
+  <view wx:if="{{!entries.length}}" class="panel empty">
+    <view class="section-title">暂无照片</view>
+    <view class="muted">制作并保存后可在这里查看</view>
+    <button class="primary" bindtap="home">返回首页</button>
+  </view>
+  <view wx:for="{{entries}}" wx:key="id" class="panel entry">
+    <image class="thumb" src="{{item.path}}" mode="aspectFit" />
+    <view class="info"><view class="section-title">{{item.specName}}</view><view class="muted">{{item.size}}</view><view class="muted">{{item.date}}</view>
+      <view class="buttons"><button data-id="{{item.id}}" bindtap="save">保存</button><button data-id="{{item.id}}" bindtap="remove">删除</button></view>
+    </view>
+  </view>
+</view>

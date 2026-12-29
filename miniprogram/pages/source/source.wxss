@@ -1,0 +1,11 @@
+.sub { margin: 8rpx 0 26rpx; }
+.details, .tips { padding: 26rpx; margin-bottom: 20rpx; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 14rpx 0; font-weight: 600; }
+.label { color: #697087; font-weight: 400; }
+.colors { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 12rpx; }
+.color { padding: 12rpx 22rpx; border: 2rpx solid #e2e4ee; border-radius: 30rpx; color: #646b83; }
+.color.chosen { border-color: #6359dc; color: #5146c1; background: #eeecff; }
+.note { margin-top: 20rpx; padding: 18rpx; background: #f4f3ff; color: #5c5684; border-radius: 14rpx; font-size: 24rpx; line-height: 1.6; }
+.tip { margin-top: 16rpx; color: #60677d; font-size: 26rpx; }
+.actions { display: flex; gap: 16rpx; margin-top: 28rpx; }
+.actions button { flex: 1; }

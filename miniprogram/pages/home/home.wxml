@@ -1,0 +1,31 @@
+<view class="page home">
+  <view class="hero">
+    <view class="hero-copy">
+      <view class="eyebrow">ID PHOTO STUDIO</view>
+      <view class="hero-title">证件照助手</view>
+      <view class="hero-sub">选规格，轻松制作证件照</view>
+    </view>
+    <view class="art" aria-hidden="true">
+      <view class="art-back"></view>
+      <view class="art-card">
+        <view class="art-photo">
+          <view class="hair"></view><view class="face"></view><view class="neck"></view><view class="shirt"></view>
+        </view>
+        <view class="art-line"></view><view class="art-line short"></view>
+      </view>
+    </view>
+  </view>
+  <view class="search"><view class="glass"></view><input value="{{query}}" bindinput="search" placeholder="搜索用途、规格或像素" placeholder-style="color:#858ba0" /></view>
+  <view class="section-title title">按使用场景选择</view>
+  <view class="tabs">
+    <button wx:for="{{groups}}" wx:key="*this" class="tab {{active === index && !query ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectGroup">{{item}}</button>
+  </view>
+  <view class="list-heading"><text>{{query ? '搜索结果' : groups[active]}}</text><text class="count">{{visible.length}} 个规格</text></view>
+  <view class="spec-card panel" wx:for="{{visible}}" wx:key="id" data-id="{{item.id}}" bindtap="openSpec" hover-class="pressed">
+    <view class="mini-icon"><view class="mini-head"></view><view class="mini-body"></view></view>
+    <view class="spec-copy"><view class="spec-name">{{item.name}}</view><view class="spec-size">{{item.size}}</view><view class="spec-color">底色 · {{item.colorsText}}</view></view>
+    <view class="arrow">›</view>
+  </view>
+  <view wx:if="{{!visible.length}}" class="empty">没有找到相关规格，请换个关键词</view>
+  <button class="history-link" bindtap="history">查看我的照片 <text>›</text></button>
+</view>
