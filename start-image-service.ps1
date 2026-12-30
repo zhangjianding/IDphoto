@@ -56,6 +56,22 @@ foreach ($modelConfig in @('config.json', 'preprocessor_config.json')) {
     }
 }
 }
+$faceDirectory = Join-Path $serviceDirectory 'models/face'
+New-Item -ItemType Directory -Force -Path $faceDirectory | Out-Null
+$facePack = Join-Path $faceDirectory 'mediapipe-face.pack'
+$faceHash = '69F881EA5961E8B8FECC5076AE5C5559E284F7BC22C1859ED19900B9069E3B98'
+if (!(Test-Path -LiteralPath $facePack) -or (Get-FileHash -LiteralPath $facePack -Algorithm SHA256).Hash -ne $faceHash) {
+    $faceUrl = 'https://huggingface.co/NardoCreations/mediapipe-face-onnx/resolve/253c4f079ea8ec964c914ba6de237b7c62762197/mediapipe-face.pack'
+    $faceDownload = "$facePack.download"
+    $faceArguments = @('--fail', '--location', '--retry', '5', '--retry-all-errors', '--continue-at', '-', '--output', $faceDownload)
+    $faceProxy = [System.Net.WebRequest]::DefaultWebProxy.GetProxy([uri]$faceUrl)
+    if ($faceProxy.Host -ne 'huggingface.co') { $faceArguments += @('--proxy', $faceProxy.AbsoluteUri) }
+    Write-Host '正在下载人脸关键点模型，约 5 MB。'
+    & curl.exe @faceArguments $faceUrl
+    if ($LASTEXITCODE -ne 0) { throw '人脸模型下载失败' }
+    if ((Get-FileHash -LiteralPath $faceDownload -Algorithm SHA256).Hash -ne $faceHash) { throw '人脸模型校验失败' }
+    Move-Item -LiteralPath $faceDownload -Destination $facePack -Force
+}
 Push-Location $serviceDirectory
 $previousProfile = $env:IDPHOTO_MODEL_PROFILE
 try {

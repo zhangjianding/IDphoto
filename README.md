@@ -10,6 +10,37 @@
 
 轻量模型使用 [BiRefNet Lite 512 ONNX](https://huggingface.co/shozebDev/birefnet-lite-512-onnx) 导出，原模型见 [BiRefNet Portrait](https://huggingface.co/onnx-community/BiRefNet-portrait-ONNX)。轻量模式速度更快，发丝和复杂边缘可能有差异。可用 `node scripts/benchmark-portrait.mjs <照片路径>` 测量处理时间，设置环境变量 `IDPHOTO_MODEL_PROFILE=quality` 可测试原模型。
 
+自然肤质预览使用 [MediaPipe 人脸关键点 ONNX](https://huggingface.co/NardoCreations/mediapipe-face-onnx) 定位面部区域，按局部色调淡化深色和偏红瑕疵，轻微提亮眼下及肤色。启动脚本会下载并校验约 5 MB 的模型。检测仅定位面部，不识别身份。效果受光线、眼镜和照片清晰度影响。优化版目前仅提供带水印预览，支付尚未接入。
+
+优化预览还包含保守的降噪、JPEG 块边界平滑、曝光与偏色校正和锐化。低分辨率照片使用 Lanczos 插值放大至最多 1.5 倍。处理基于已有像素，无法准确还原已经丢失的眉眼、唇纹或发丝细节。
+
+### GFPGAN 人脸修复
+
+肤质优化预览现在使用 GFPGAN v1.4。Node 图像服务调用本机 Python 工作进程，普通抠图仍可独立运行。GFPGAN 会生成可能并非原貌的细节，当前将修复结果以 45% 强度融合。请勿将生成细节当作真实证件信息。
+
+使用 Python 3.10 创建 `.tools/gfpgan-venv` 虚拟环境。先安装匹配的 PyTorch 和 torchvision，再安装其余依赖。Windows CUDA 12.1 可按 [PyTorch 版本说明](https://pytorch.org/get-started/previous-versions/) 安装 `torch==2.1.2+cu121` 和 `torchvision==0.16.2+cu121`。Linux CPU 使用同版本的 `+cpu` 构建。
+
+Windows PowerShell 安装示例
+
+```powershell
+py -3.10 -m venv .tools/gfpgan-venv
+.\.tools\gfpgan-venv\Scripts\python.exe -m pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu121
+.\.tools\gfpgan-venv\Scripts\python.exe -m pip install setuptools==69.5.1 wheel numpy==1.26.4
+.\.tools\gfpgan-venv\Scripts\python.exe -m pip install --no-build-isolation -r image-service/requirements-gfpgan.txt
+```
+
+Linux CPU 安装示例
+
+```bash
+python3.10 -m venv .tools/gfpgan-venv
+source .tools/gfpgan-venv/bin/activate
+python -m pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install setuptools==69.5.1 wheel numpy==1.26.4
+python -m pip install --no-build-isolation -r image-service/requirements-gfpgan.txt
+```
+
+Windows 运行 `./start-gfpgan.ps1 -Device cuda`。Linux 运行 `IDPHOTO_GFPGAN_DEVICE=cpu bash start-gfpgan.sh`。随后在另一终端启动原有 Node 图像服务。首次启动会下载约 349 MB 的权重。可通过 `IDPHOTO_PYTHON` 指定 Linux Python 路径，`IDPHOTO_TORCH_THREADS` 调整 CPU 线程数。默认工作进程监听本机 8770 端口。
+
 小程序通过 `miniprogram/utils/config.js` 配置抠图地址。服务返回透明人像，切换底色时在小程序内重新合成，不会重复上传照片。发丝和复杂背景的边缘效果取决于原图。
 
 开发工具使用本机地址。真机开发调试使用 `miniprogram/utils/config.js` 中的 `lanUrl`，当前配置为电脑的 `192.168.100.100`。手机和电脑需要处于同一可信局域网，并在开发工具中使用局域网调试。电脑地址变化时更新 `lanUrl`，然后重启服务。若连接失败，检查网络是否允许设备互访和防火墙是否允许该服务。

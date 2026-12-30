@@ -1,4 +1,6 @@
 .tools/
+__pycache__/
+*.pyc
 image-service/node_modules/
 image-service/model-cache/
 image-service/models/

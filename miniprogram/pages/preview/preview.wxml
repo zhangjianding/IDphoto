@@ -13,12 +13,25 @@
   <view class="panel controls">
     <view class="section-title">调整背景</view>
     <view class="color-options">
-      <button wx:for="{{spec.backgrounds}}" wx:key="*this" class="chip {{background === item ? 'on' : ''}}" data-color="{{item}}" bindtap="pickColor" disabled="{{busy}}">{{item}}</button>
+      <button wx:for="{{spec.backgrounds}}" wx:key="*this" class="chip {{background === item ? 'on' : ''}}" data-color="{{item}}" bindtap="pickColor" disabled="{{busy || enhancing}}">{{item}}</button>
     </view>
     <view class="muted control-label">裁切缩放</view>
-    <slider min="100" max="150" step="5" value="{{zoom * 100}}" bindchange="zoomChange" disabled="{{busy}}" activeColor="#6359dc" />
-    <button wx:if="{{!spec.restricted}}" class="chip" bindtap="edit">磨皮 / 换正装</button>
+    <slider min="100" max="150" step="5" value="{{zoom * 100}}" bindchange="zoomChange" disabled="{{busy || enhancing}}" activeColor="#6359dc" />
+    <view wx:if="{{!spec.restricted}}" class="edit-row">
+      <button class="chip" bindtap="enhance" disabled="{{busy || enhancing || failed}}">{{enhancing ? '正在优化…' : '自然肤质优化'}}</button>
+      <button class="chip" bindtap="edit">换正装</button>
+    </view>
     <view wx:else class="muted">此规格限制美化与换装，请使用真实照片。</view>
+  </view>
+  <view wx:if="{{enhancedPreview}}" class="panel controls">
+    <view class="section-title">肤质效果对比</view>
+    <view class="comparison">
+      <view class="comparison-item" bindtap="openComparison" data-index="0"><image src="{{preview}}" mode="aspectFit" /><view>普通版 · 免费</view></view>
+      <view class="comparison-item" bindtap="openComparison" data-index="1"><image src="{{enhancedPreview}}" mode="aspectFit" /><view>优化版 · 预览</view></view>
+    </view>
+    <view class="muted">点击图片放大，左右滑动查看效果</view>
+    <button class="primary unlock" bindtap="unlockSkin" disabled="{{busy || enhancing}}">解锁优化版</button>
+    <view class="muted">当前为带水印预览，支付功能尚未开通。</view>
   </view>
   <view class="save-actions"><button class="secondary" bindtap="retake">重新选图</button><button class="primary" bindtap="save" disabled="{{busy || !preview || failed}}">保存到相册</button></view>
   <canvas type="2d" id="canvas" class="hidden-canvas"></canvas>

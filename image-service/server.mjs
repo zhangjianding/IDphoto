@@ -1,5 +1,8 @@
 import http from 'node:http'
 import { cutPortrait, loadPortraitModel } from './portrait-matting.mjs'
+import { skinPreview } from './skin-enhancement.mjs'
+import { FaceDetectionError } from './face-landmarks.mjs'
+import { GfpganError } from './gfpgan-restore.mjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { segmentationUrl, lanUrl, devKey } = require('../miniprogram/utils/config.js')
@@ -13,7 +16,7 @@ function reply(res, status, body) {
 let active = false
 const handleRequest = async (req, res) => {
   if (req.method === 'GET' && req.url === '/health') return reply(res, 200, { ready: true })
-  if (req.method !== 'POST' || req.url !== '/segment') return reply(res, 404, { error: 'Not found' })
+  if (req.method !== 'POST' || !['/segment', '/skin-preview'].includes(req.url)) return reply(res, 404, { error: 'Not found' })
   if (req.headers['x-idphoto-dev-key'] !== devKey) return reply(res, 403, { error: 'unauthorized' })
   if (active) return reply(res, 503, { error: 'Processing in progress' })
   active = true
@@ -31,9 +34,12 @@ const handleRequest = async (req, res) => {
     const photo = form.get('photo')
     if (!photo || typeof photo.arrayBuffer !== 'function') return reply(res, 400, { error: 'Missing photo' })
     stage = 'inference'
-    const png = await cutPortrait(Buffer.from(await photo.arrayBuffer()))
+    const bytes = Buffer.from(await photo.arrayBuffer())
+    const png = await (req.url === '/skin-preview' ? skinPreview(bytes) : cutPortrait(bytes))
     reply(res, 200, { png: png.toString('base64') })
   } catch (err) {
+    if (err instanceof FaceDetectionError) return reply(res, 422, { error: 'face', message: err.message })
+    if (err instanceof GfpganError) return reply(res, 503, { error: 'gfpgan', message: err.message })
     console.error('Segmentation failed at', stage, err.message)
     if (!res.headersSent) reply(res, 500, { error: stage })
   } finally { active = false }

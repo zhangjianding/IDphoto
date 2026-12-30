@@ -4,7 +4,7 @@ const processing = require('../../utils/processing')
 const history = require('../../utils/history')
 const records = require('../../utils/records')
 Page({
-  data: { spec: null, size: '', background: '', preview: '', sourcePath: '', busy: true, failed: false, error: '', zoom: 1 },
+  data: { spec: null, size: '', background: '', preview: '', enhancedPreview: '', enhancing: false, sourcePath: '', busy: true, failed: false, error: '', zoom: 1 },
   onLoad() {
     this.draft = getApp().globalData.draft
     const spec = this.draft && findSpec(this.draft.specId)
@@ -48,23 +48,49 @@ Page({
     this.setData({ busy: true })
     try {
       const preview = await render(this.canvas, this.cutout, this.data.spec, this.data.zoom, colors[this.data.background])
-      if (!this.unloaded) this.setData({ preview, busy: false, failed: false })
+      let enhancedPreview = ''
+      if (this.skinCutout) {
+        try { enhancedPreview = await render(this.canvas, this.skinCutout, this.data.spec, this.data.zoom, colors[this.data.background]) } catch (_) {}
+      }
+      if (!this.unloaded) this.setData({ preview, enhancedPreview, busy: false, failed: false })
     } catch (_) {
       if (!this.unloaded) this.setData({ busy: false, failed: true, preview: '', error: '预览合成失败，请重新选图。' })
     }
   },
   pickColor(e) {
-    if (this.data.busy) return
+    if (this.data.busy || this.data.enhancing) return
     const background = e.currentTarget.dataset.color
     if (background === this.data.background) return
     this.setData({ background })
     if (this.cutout) this.draw()
   },
   zoomChange(e) {
+    if (this.data.busy || this.data.enhancing) return
     this.setData({ zoom: Number(e.detail.value) / 100 })
     if (this.cutout && !this.data.busy) this.draw()
   },
-  edit() { wx.showModal({ title: '高级编辑', content: '磨皮和换正装将在接入高级图像服务后开放。', showCancel: false }) },
+  async enhance() {
+    if (!this.cutout || this.data.spec.restricted || this.data.busy || this.data.enhancing) return
+    this.setData({ enhancing: true })
+    try {
+      if (!this.skinCutout) {
+        const path = await processing.skinPreview(this.cutout)
+        if (this.unloaded) { processing.cleanup(path); return }
+        this.skinCutout = path
+      }
+      await this.draw()
+    } catch (err) {
+      if (!this.unloaded) wx.showToast({ title: err.message || '肤质预览生成失败', icon: 'none' })
+    } finally { if (!this.unloaded) this.setData({ enhancing: false }) }
+  },
+  openComparison(e) {
+    const urls = [this.data.preview, this.data.enhancedPreview]
+    const index = Number(e.currentTarget.dataset.index)
+    if (!urls[index] || urls.some(url => !url)) return
+    wx.previewImage({ current: urls[index], urls, showmenu: false })
+  },
+  unlockSkin() { wx.showModal({ title: '付费优化', content: '支付功能尚未开通。你可以继续保存免费普通版。', showCancel: false }) },
+  edit() { wx.showModal({ title: '正装换装', content: '换装功能将在后续开放。', showCancel: false }) },
   retake() { wx.navigateBack() },
   save() {
     if (!this.data.preview || this.data.busy || this.data.failed) return
@@ -81,5 +107,5 @@ Page({
       }
     })
   },
-  onUnload() { this.unloaded = true; processing.cleanup(this.cutout) }
+  onUnload() { this.unloaded = true; processing.cleanup(this.cutout); processing.cleanup(this.skinCutout) }
 })
