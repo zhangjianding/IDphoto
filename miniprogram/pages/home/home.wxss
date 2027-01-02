@@ -31,7 +31,7 @@
 .spec-copy { flex: 1; min-width: 0; }
 .spec-name { font-weight: 700; font-size: 28rpx; min-width: 0; }
 .spec-size { color: #555c75; font-size: 24rpx; margin-top: 5rpx; overflow-wrap: break-word; }
-.spec-color { color: #747b91; font-size: 22rpx; margin-top: 6rpx; }
+.spec-color { margin-top: 10rpx; }
 .arrow { color: #766cce; font-size: 46rpx; font-weight: 300; }
 .history-link { color: #5c51c8; padding: 20rpx; margin-top: 16rpx; }
 .empty { text-align: center; color: #747b91; padding: 44rpx 0; }

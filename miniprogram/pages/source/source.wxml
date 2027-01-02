@@ -4,7 +4,11 @@
   <view class="panel details">
     <view class="row"><text class="label">像素尺寸</text><text>{{size}}</text></view>
     <view wx:if="{{spec.mm}}" class="row"><text class="label">打印尺寸</text><text>{{spec.mm}}</text></view>
-    <view class="row"><text class="label">可选底色</text><text>{{spec.backgrounds}}</text></view>
+    <view class="row"><text class="label">可选底色</text>
+      <view class="background-dots">
+        <view wx:for="{{spec.backgrounds}}" wx:for-item="color" wx:key="*this" class="background-dot" style="background-color: {{colors[color]}}" aria-label="{{color}}"></view>
+      </view>
+    </view>
     <view class="note">{{spec.note}}</view>
   </view>
   <view class="panel tips">

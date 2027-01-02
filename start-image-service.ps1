@@ -10,7 +10,7 @@ if (!(Test-Path -LiteralPath $localConfig)) {
     $route = Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1
     $address = if ($route) { Get-NetIPAddress -InterfaceIndex $route.InterfaceIndex -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '169.254.*' } | Select-Object -First 1 -ExpandProperty IPAddress }
     if (!$address) { $address = '127.0.0.1' }
-    $settings = @{ segmentationUrl = 'http://127.0.0.1:8765/segment'; lanUrl = "http://${address}:8765/segment"; devKey = [guid]::NewGuid().ToString('N') } | ConvertTo-Json
+    $settings = @{ activeServer = 'local'; tianhuoKey = ''; segmentationUrl = 'http://127.0.0.1:8766/segment'; lanUrl = "http://${address}:8766/segment"; devKey = [guid]::NewGuid().ToString('N') } | ConvertTo-Json
     Set-Content -LiteralPath $localConfig -Value "module.exports = $settings" -Encoding utf8
 }
 if ($Profile -eq 'fast') {

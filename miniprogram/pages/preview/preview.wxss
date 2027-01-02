@@ -19,3 +19,6 @@
 .comparison-item { flex: 1; min-width: 0; text-align: center; color: #555d77; font-size: 23rpx; }
 .comparison-item image { width: 100%; height: 270rpx; background: #f0f1f8; border-radius: 12rpx; }
 .unlock { margin: 16rpx 0; }
+.processing-status { display: flex; justify-content: center; align-items: center; gap: 12rpx; margin-top: 12rpx; }
+.processing-spinner { width: 24rpx; height: 24rpx; border: 4rpx solid #dedcf5; border-top-color: #6359dc; border-radius: 50%; animation: processing-spin .8s linear infinite; }
+@keyframes processing-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

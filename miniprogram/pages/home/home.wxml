@@ -26,7 +26,9 @@
         <view class="spec-name">{{item.name}}</view>
       </view>
       <view class="spec-size">{{item.reference ? '参考规格 · ' : ''}}{{item.mm ? item.mm + ' · ' : ''}}{{item.size}}</view>
-      <view class="spec-color">底色 · {{item.colorsText}}</view>
+      <view class="spec-color background-dots">
+        <view wx:for="{{item.backgrounds}}" wx:for-item="color" wx:key="*this" class="background-dot" style="background-color: {{colors[color]}}" aria-label="{{color}}"></view>
+      </view>
     </view>
   </view>
   <view wx:if="{{!visible.length}}" class="empty">没有找到相关规格，请换个关键词</view>

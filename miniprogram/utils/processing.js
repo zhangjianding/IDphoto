@@ -1,17 +1,28 @@
 function isDevice() {
   return wx.getSystemInfoSync().platform !== 'devtools'
 }
-function segment(path, skin = false) {
+function serverInfo() {
   let config
   try {
     config = require('./config')
   } catch (_) {
-    return Promise.reject(new Error('尚未生成本地图像服务配置，请先运行 start-image-service.ps1。'))
+    throw new Error('请先运行 start-image-service.ps1 生成本地配置。')
   }
-  const { segmentationUrl, lanUrl, devKey } = config
+  const { activeServer = 'local' } = config
+  if (activeServer === 'local') return { name: '本机', url: isDevice() ? config.lanUrl : config.segmentationUrl, devKey: config.devKey }
+  if (!['tencent', 'tianhuo'].includes(activeServer)) throw new Error('请检查 config.js 中的 activeServer。')
+  if (isDevice()) throw new Error('云端隧道仅供 Windows 开发者工具使用。真机调试请切换到 local。')
+  const sky = activeServer === 'tianhuo'
+  const devKey = sky ? config.tianhuoKey : config.tencentKey || config.devKey
+  if (!devKey) throw new Error('请先配置云端开发密钥。')
+  return { name: sky ? '天火云' : '腾讯云', remote: true, devKey,
+    url: 'http://127.0.0.1:' + (sky ? 8768 : 8767) + '/segment' }
+}
+async function segment(path, skin = false) {
+  const { url, devKey, remote, name } = serverInfo()
+  if (remote && skin) throw new Error('当前云端仅支持抠图。')
   const device = isDevice()
   return new Promise((resolve, reject) => {
-    const url = device ? lanUrl : segmentationUrl
     wx.uploadFile({ url: skin ? url.replace(/\/segment$/, '/skin-preview') : url, filePath: path, name: 'photo', timeout: skin ? 600000 : 180000,
       header: { 'X-IDPhoto-Dev-Key': devKey },
       success(res) {
@@ -31,7 +42,7 @@ function segment(path, skin = false) {
       },
       fail(err) {
         console.warn('Image upload failed', err.errMsg)
-        reject(new Error(device ? '手机无法连接电脑的图像服务。请确认同一局域网并使用开发工具的局域网调试。' : '无法连接本地图像服务，请确认服务正在运行后重试。'))
+        reject(new Error(remote ? '无法连接' + name + '，请检查 SSH 隧道和云端服务。' : device ? '请检查局域网调试连接。' : '请检查本地图像服务。'))
       }
     })
   })
@@ -39,4 +50,4 @@ function segment(path, skin = false) {
 function cleanup(path) {
   if (path) wx.getFileSystemManager().unlink({ filePath: path, fail() {} })
 }
-module.exports = { segment, skinPreview: path => segment(path, true), cleanup, isDevice }
+module.exports = { serverInfo, segment, skinPreview: path => segment(path, true), cleanup, isDevice }

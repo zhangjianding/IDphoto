@@ -20,8 +20,14 @@ Page({
     })
   },
   requestSegment() {
-    if (processing.isDevice() && !this.lanConsented) {
-      wx.showModal({ title: '开发调试照片处理', content: '将通过当前局域网把照片发送到电脑上的图像服务。请仅在可信网络中继续。',
+    let server
+    try { server = processing.serverInfo() } catch (err) {
+      this.setData({ busy: false, failed: true, error: err.message })
+      return
+    }
+    this.setData({ remote: !!server.remote })
+    if ((server.remote || processing.isDevice()) && !this.lanConsented) {
+      wx.showModal({ title: server.name + '照片处理', content: server.remote ? '将通过 SSH 隧道把照片上传到' + server.name + '服务器进行抠图，是否继续？' : '将通过当前局域网把照片发送到电脑上的图像服务。请仅在可信网络中继续。',
         success: r => {
           if (r.confirm) { this.lanConsented = true; this.segment() }
           else this.setData({ busy: false, failed: true, error: '已取消照片处理。' })

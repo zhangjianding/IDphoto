@@ -1,6 +1,6 @@
-const { findSpec, dimensions } = require('../../utils/specs')
+const { findSpec, dimensions, colors } = require('../../utils/specs')
 Page({
-  data: { spec: null, size: '' },
+  data: { spec: null, size: '', colors },
   onLoad(options) {
     const spec = findSpec(options.id)
     if (!spec) { wx.navigateBack(); return }
